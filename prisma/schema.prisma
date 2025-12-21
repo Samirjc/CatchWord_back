@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  COORDENADOR
+  PROFESSOR
+  ALUNO
+}
+
+model Escola {
+  id        Int       @id @default(autoincrement())
+  nome      String
+  endereco  String
+  cnpj      String    @unique
+  createdAt DateTime  @default(now())
+
+  usuarios  Usuario[]
+  turmas    Turma[]
+}
+
+model Usuario {
+  id             Int       @id @default(autoincrement())
+  nome           String
+  email          String    @unique
+  senha          String
+  role           Role
+  cpf            String?
+  matricula      String?
+  ultimoAcesso   DateTime?
+
+  escolaId       Int
+  escola         Escola    @relation(fields: [escolaId], references: [id])
+
+  // Relações
+  turmasAluno    TurmaAluno[]
+  turmasProfessor Turma[]     // professor → várias turmas
+  jogos          Jogo[]
+  Estatisticas     Estatistica[]
+}
+
+model Turma {
+  id           Int      @id @default(autoincrement())
+  codigo       String   @unique
+  disciplina   String
+  createdAt    DateTime @default(now())
+
+  escolaId     Int
+  escola       Escola   @relation(fields: [escolaId], references: [id])
+
+  professorId  Int
+  professor    Usuario @relation(fields: [professorId], references: [id])
+
+  alunos       TurmaAluno[]
+  partidas     Partida[]
+}
+
+model TurmaAluno {
+  id       Int @id @default(autoincrement())
+
+  alunoId  Int
+  turmaId  Int
+
+  aluno    Usuario @relation(fields: [alunoId], references: [id])
+  turma    Turma   @relation(fields: [turmaId], references: [id])
+
+  @@unique([alunoId, turmaId])
+}
+
+model Jogo {
+  id           Int      @id @default(autoincrement())
+  nome         String
+  tema         String
+  linhas       Int
+  colunas      Int
+  tabuleiro    Json
+  palavras     Json
+  createdAt    DateTime @default(now())
+
+  professorId  Int
+  professor    Usuario @relation(fields: [professorId], references: [id])
+
+  partidas     Partida[]
+}
+
+model Partida {
+  id          Int      @id @default(autoincrement())
+  nome        String
+  inicio      DateTime
+  fim         DateTime
+  status      String
+  createdAt   DateTime @default(now())
+
+  jogoId      Int
+  turmaId     Int
+
+  jogo        Jogo   @relation(fields: [jogoId], references: [id])
+  turma       Turma  @relation(fields: [turmaId], references: [id])
+
+  Estatisticas  Estatistica[]
+}
+
+model Estatistica {
+  id               Int      @id @default(autoincrement())
+  pontuacao        Int
+  palavrasAchadas  Int
+  inicio           DateTime
+  fim              DateTime
+
+  alunoId          Int
+  partidaId        Int
+
+  aluno            Usuario @relation(fields: [alunoId], references: [id])
+  partida          Partida @relation(fields: [partidaId], references: [id])
+
+  @@unique([alunoId, partidaId])
+}
