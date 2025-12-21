@@ -14,33 +14,46 @@ enum Role {
 }
 
 model Escola {
-  id        Int       @id @default(autoincrement())
-  nome      String
-  endereco  String
-  cnpj      String    @unique
-  createdAt DateTime  @default(now())
+  id          Int       @id @default(autoincrement())
+  nome        String
+  cnpj        String    @unique
+  createdAt   DateTime  @default(now())
 
-  usuarios  Usuario[]
-  turmas    Turma[]
+  enderecoId  Int?      @unique
+  endereco    Endereco? @relation(fields: [enderecoId], references: [id])
+
+  usuarios    Usuario[]
+  turmas      Turma[]
+}
+
+model Endereco {
+  id           Int     @id @default(autoincrement())
+  cep          String
+  cidade       String
+  bairro       String
+  logradouro   String
+  numero       String
+  complemento  String?
+
+  escola       Escola?
 }
 
 model Usuario {
-  id             Int       @id @default(autoincrement())
-  nome           String
-  email          String    @unique
-  senha          String
-  role           Role
-  cpf            String?
-  matricula      String?
-  ultimoAcesso   DateTime?
+  id               Int       @id @default(autoincrement())
+  nome             String
+  email            String    @unique
+  senha            String
+  role             Role
+  cpf              String?
+  matricula        String?
+  ultimoAcesso     DateTime?
 
-  escolaId       Int
-  escola         Escola    @relation(fields: [escolaId], references: [id])
+  escolaId         Int
+  escola           Escola    @relation(fields: [escolaId], references: [id])
 
-  // Relações
-  turmasAluno    TurmaAluno[]
-  turmasProfessor Turma[]     // professor → várias turmas
-  jogos          Jogo[]
+  turmasAluno      TurmaAluno[]
+  turmasProfessor  Turma[]
+  jogos            Jogo[]
   Estatisticas     Estatistica[]
 }
 
@@ -89,18 +102,18 @@ model Jogo {
 }
 
 model Partida {
-  id          Int      @id @default(autoincrement())
-  nome        String
-  inicio      DateTime
-  fim         DateTime
-  status      String
-  createdAt   DateTime @default(now())
+  id            Int      @id @default(autoincrement())
+  nome          String
+  inicio        DateTime
+  fim           DateTime
+  status        String
+  createdAt     DateTime @default(now())
 
-  jogoId      Int
-  turmaId     Int
+  jogoId        Int
+  turmaId       Int
 
-  jogo        Jogo   @relation(fields: [jogoId], references: [id])
-  turma       Turma  @relation(fields: [turmaId], references: [id])
+  jogo          Jogo   @relation(fields: [jogoId], references: [id])
+  turma         Turma  @relation(fields: [turmaId], references: [id])
 
   Estatisticas  Estatistica[]
 }
