@@ -66,8 +66,8 @@ model Turma {
   escolaId     Int
   escola       Escola   @relation(fields: [escolaId], references: [id])
 
-  professorId  Int
-  professor    Usuario @relation(fields: [professorId], references: [id])
+  professorId  Int?
+  professor    Usuario? @relation(fields: [professorId], references: [id])
 
   alunos       TurmaAluno[]
   partidas     Partida[]

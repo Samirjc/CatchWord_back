@@ -1,6 +1,7 @@
 import express from 'express';
 import escolaRouter from './src/routes/escolaRouter.js';
 import authRouter from './src/routes/authRouter.js';
+import turmaRouter from './src/routes/turmaRouter.js';
 import { autenticar } from './src/middlewares/authMiddleware.js';
 import cors from 'cors';
 
@@ -15,6 +16,7 @@ app.use(cors());
 app.use('/auth', authRouter);
 
 app.use('/escola', autenticar, escolaRouter);
+app.use('/turma', autenticar, turmaRouter);
 
 app.listen(PORT, () => {
   console.log(`Servidor rodando na porta ${PORT}`);
