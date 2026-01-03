@@ -1,54 +1,342 @@
-# CatchWord Back-End
+# 🎮 Catch Word - Backend API
 
-Este projeto é uma API Node.js utilizando Express e Prisma ORM, conectada a um banco de dados PostgreSQL. Siga os passos abaixo para rodar o projeto localmente.
+**Catch Word** é uma plataforma educacional para criação e gerenciamento de jogos de caça-palavras. Este é o backend da aplicação, desenvolvido com **Node.js**, **Express**, **Prisma ORM** e **PostgreSQL**.
 
-## Pré-requisitos
-- Node.js (v18+ recomendado)
-- Docker (para rodar o banco de dados localmente)
-- npm (gerenciador de pacotes do Node)
+## 🚀 Funcionalidades
 
-## 1. Clonando o projeto
-Clone este repositório e acesse a pasta do projeto:
-```sh
-git clone <url-do-repo>
-cd catch-word-back
-```
+### 🏫 **Sistema de Escolas**
+- Cadastro público de escolas
+- Gerenciamento completo de dados da escola
+- Sistema de endereços integrado
 
-## 2. Criando o banco de dados com Docker
-Execute o comando abaixo para criar um container PostgreSQL já configurado para o projeto:
-```sh
-docker run --name catchword-postgres -e POSTGRES_USER=usuario -e POSTGRES_PASSWORD=senha123 -e POSTGRES_DB=catchword_db -p 5432:5432 -d postgres
-```
+### 👥 **Gestão de Usuários**
+- **3 tipos de usuário**: Coordenador, Professor e Aluno
+- **Sistema de convites por email** para professores e alunos
+- **Fluxo de ativação de conta** com token único
+- Apenas coordenadores podem criar professores e alunos
+- CRUD completo de usuários
 
-## 3. Configurando variáveis de ambiente
-Crie um arquivo `.env` na raiz do projeto com o seguinte conteúdo:
-```env
-DATABASE_URL="postgresql://usuario:senha123@localhost:5432/catchword_db"
-```
+### 🔐 **Autenticação & Autorização**
+- Login com JWT
+- Middleware de autenticação
+- Sistema de permissões por role (função)
+- Proteção de rotas sensíveis
 
-## 4. Instalando as dependências
-```sh
-npm install
-```
+### 📚 **Sistema de Turmas**
+- Criação e gerenciamento de turmas
+- Associação de professores às turmas
+- Matrícula de alunos em turmas
+- Códigos únicos para cada turma
 
-## 5. Gerando as tabelas no banco de dados
-Execute as migrações para criar as tabelas:
-```sh
-npx prisma migrate dev
-```
+### 🎯 **Jogos & Partidas**
+- Sistema de criação de jogos de caça-palavras
+- Gerenciamento de partidas
+- Sistema de estatísticas dos jogos
 
-## 6. Rodando o servidor
-```sh
-npm start
-```
-
-O servidor estará disponível em `http://localhost:3000`.
+### 📧 **Sistema de Email**
+- Envio automático de convites
+- Templates HTML responsivos
+- Reenvio de convites
+- Notificações por email
 
 ---
 
-## Observações
-- O arquivo `.env` **não** deve ser versionado (já está no `.gitignore`).
-- Se alterar o schema do banco, rode novamente `npx prisma migrate dev`.
+## 🔧 Pré-requisitos
+
+- **Node.js** (v18+ recomendado)
+- **Docker** (para banco de dados)
+- **npm** (gerenciador de pacotes)
+- **Conta de email** (Gmail/Outlook para SMTP)
+
+---
+
+## ⚡ Instalação Rápida
+
+### 1. **Clone o projeto**
+```bash
+git clone <url-do-repositorio>
+cd catch-word-back
+```
+
+### 2. **Instale as dependências**
+```bash
+npm install
+```
+
+### 3. **Configure o banco de dados**
+```bash
+# Criar container PostgreSQL
+docker run --name catchword-postgres \
+  -e POSTGRES_USER=usuario \
+  -e POSTGRES_PASSWORD=senha123 \
+  -e POSTGRES_DB=catchword_db \
+  -p 5430:5432 \
+  -d postgres
+```
+
+### 4. **Configure as variáveis de ambiente**
+Crie um arquivo `.env` na raiz do projeto:
+
+```env
+# Database
+DATABASE_URL="postgresql://usuario:senha123@localhost:5430/catchword_db"
+
+# JWT
+JWT_SECRET="sua_chave_secreta_super_segura_aqui"
+
+# Email (SMTP) - Gmail
+SMTP_HOST="smtp.gmail.com"
+SMTP_PORT=587
+SMTP_USER="seu_email@gmail.com"
+SMTP_PASS="sua_senha_de_app"
+SMTP_FROM="Catch Word <noreply@catchword.com>"
+
+# Frontend URL
+FRONTEND_URL="http://localhost:3000"
+```
+
+### 5. **Execute as migrations**
+```bash
+npx prisma migrate dev
+```
+
+### 6. **Inicie o servidor**
+```bash
+node server.js
+```
+
+✅ **Servidor rodando em:** `http://localhost:3001`
+
+---
+
+## 📧 Configuração de Email
+
+### **Gmail (Recomendado)**
+1. Ative a **autenticação de 2 fatores** na sua conta Google
+2. Gere uma **Senha de App**: https://myaccount.google.com/apppasswords
+3. Use a senha de app no `.env` (não a senha normal)
+
+### **Outlook/Hotmail**
+```env
+SMTP_HOST="smtp-mail.outlook.com"
+SMTP_PORT=587
+SMTP_USER="seu_email@outlook.com"
+SMTP_PASS="sua_senha_normal"
+```
+
+---
+
+## 🗃️ Estrutura do Banco de Dados
+
+### **Principais Entidades**
+
+| Tabela | Descrição |
+|--------|-----------|
+| `Escola` | Dados da instituição de ensino |
+| `Usuario` | Coordenadores, professores e alunos |
+| `Turma` | Classes/turmas de uma disciplina |
+| `Jogo` | Jogos de caça-palavras criados |
+| `Partida` | Sessões de jogo realizadas |
+| `Estatistica` | Resultados e pontuações |
+
+### **Atualizar Schema**
+Quando modificar o `prisma/schema.prisma`:
+
+```bash
+# Gerar nova migration
+npx prisma migrate dev --name nome_da_alteracao
+
+# Regenerar client
+npx prisma generate
+```
+
+---
+
+## 🛣️ Rotas da API
+
+### **🔓 Públicas**
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| `POST` | `/escola` | Criar escola |
+| `POST` | `/auth/login` | Login de usuário |
+| `GET` | `/usuario/verificar-token/:token` | Verificar convite |
+| `POST` | `/usuario/completar-cadastro` | Definir senha |
+
+### **🔒 Coordenador**
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| `POST` | `/usuario` | Criar professor/aluno |
+| `PUT` | `/usuario/:id` | Atualizar usuário |
+| `DELETE` | `/usuario/:id` | Remover usuário |
+| `POST` | `/usuario/:id/reenviar-convite` | Reenviar convite |
+
+### **🔒 Professor/Coordenador**
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| `GET` | `/usuario` | Listar usuários |
+| `GET` | `/usuario/:id` | Buscar usuário |
+| `GET` | `/escola` | Listar escolas |
+| `GET` | `/turma` | Listar turmas |
+
+---
+
+## 🎯 Fluxo de Uso
+
+### **1. Cadastro Inicial**
+1. **Criar escola** via `POST /escola`
+2. **Coordenador é criado** automaticamente
+3. **Login** com as credenciais do coordenador
+
+### **2. Gestão de Usuários**
+1. **Coordenador cria** professor/aluno via `POST /usuario`
+2. **Email é enviado** automaticamente
+3. **Usuário acessa link** no email
+4. **Define senha** e ativa conta
+5. **Pode fazer login** normalmente
+
+### **3. Exemplo de Cadastro**
+
+```javascript
+// 1. Criar escola
+POST /escola
+{
+  "nome": "Escola Municipal João Silva",
+  "cnpj": "12.345.678/0001-90",
+  "coordenador": {
+    "nome": "Maria Santos",
+    "email": "maria@escola.com",
+    "senha": "senha123",
+    "cpf": "123.456.789-00"
+  },
+  "endereco": {
+    "cep": "12345-678",
+    "cidade": "São Paulo",
+    "bairro": "Centro",
+    "logradouro": "Rua das Flores",
+    "numero": "123"
+  }
+}
+
+// 2. Login
+POST /auth/login
+{
+  "email": "maria@escola.com",
+  "senha": "senha123"
+}
+
+// 3. Criar professor (com token JWT)
+POST /usuario
+Authorization: Bearer <JWT_TOKEN>
+{
+  "nome": "João Professor",
+  "email": "joao@escola.com",
+  "role": "PROFESSOR",
+  "cpf": "987.654.321-00"
+}
+```
+
+---
+
+## 🚨 Comandos Úteis
+
+### **Desenvolvimento**
+```bash
+# Iniciar servidor em modo dev
+npm run dev
+
+# Ver logs do banco
+docker logs catchword-postgres
+
+# Acessar banco via CLI
+docker exec -it catchword-postgres psql -U usuario -d catchword_db
+```
+
+### **Banco de Dados**
+```bash
+# Status das migrations
+npx prisma migrate status
+
+# Reset completo do banco (⚠️ CUIDADO!)
+npx prisma migrate reset
+
+# Visualizar dados (Prisma Studio)
+npx prisma studio
+```
+
+### **Docker**
+```bash
+# Parar container
+docker stop catchword-postgres
+
+# Iniciar container existente
+docker start catchword-postgres
+
+# Remover container
+docker rm catchword-postgres
+```
+
+---
+
+## 🐛 Troubleshooting
+
+### **Erro: "relation does not exist"**
+```bash
+npx prisma migrate reset
+npx prisma migrate dev
+```
+
+### **Erro: "connect ECONNREFUSED"**
+- Verifique se o Docker está rodando
+- Confirme se o PostgreSQL está ativo: `docker ps`
+
+### **Email não enviado**
+- Verifique credenciais no `.env`
+- Para Gmail: use senha de app, não senha normal
+- Teste conectividade SMTP
+
+### **Token JWT inválido**
+- Verifique se `JWT_SECRET` está definido no `.env`
+- Token expira em 24h por padrão
+
+---
+
+## 📁 Estrutura do Projeto
+
+```
+catch-word-back/
+├── prisma/
+│   ├── schema.prisma          # Schema do banco
+│   └── migrations/            # Histórico de migrations
+├── src/
+│   ├── controllers/           # Lógica de negócio
+│   ├── middlewares/           # Autenticação e validações
+│   ├── routes/                # Definição das rotas
+│   ├── services/              # Serviços externos (email)
+│   └── db.js                  # Conexão com banco
+├── server.js                  # Servidor principal
+├── package.json
+└── README.md
+```
+
+---
+
+## 🤝 Contribuição
+
+1. Faça um fork do projeto
+2. Crie uma branch: `git checkout -b feature/nova-funcionalidade`
+3. Commit suas mudanças: `git commit -m 'Add: nova funcionalidade'`
+4. Push para a branch: `git push origin feature/nova-funcionalidade`
+5. Abra um Pull Request
+
+---
+
+## 📄 Licença
+
+Este projeto está sob a licença **MIT**. Veja o arquivo `LICENSE` para mais detalhes.
+
+---
+
+**🚀 Happy Coding!**
 - Para acessar o banco, use um cliente PostgreSQL apontando para `localhost:5432` com usuário `usuario` e senha `senha123`.
 
 ---

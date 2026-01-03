@@ -26,12 +26,17 @@ export const login = async (req, res) => {
           }
         }
       }
-    });
-
-    // Verifica se o usuário existe
+    });    // Verifica se o usuário existe
     if (!usuario) {
       return res.status(401).json({ 
         error: 'Credenciais inválidas' 
+      });
+    }
+
+    // Verifica se o usuário completou o cadastro
+    if (!usuario.ativo || !usuario.senha) {
+      return res.status(401).json({ 
+        error: 'Cadastro não completado. Verifique seu email para ativar sua conta.' 
       });
     }
 

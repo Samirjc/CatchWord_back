@@ -69,13 +69,14 @@ export async function create(req, res) {
 
       
       const senhaHash = await bcrypt.hash(coordenador.senha, 10);
-
+      
       const novoCoordenador = await tx.usuario.create({
         data: {
           nome: coordenador.nome,
           email: coordenador.email,
           senha: senhaHash,
           role: "COORDENADOR",
+          ativo: true,
           escolaId: novaEscola.id,
         },
       });

@@ -42,11 +42,15 @@ model Usuario {
   id               Int       @id @default(autoincrement())
   nome             String
   email            String    @unique
-  senha            String
+  senha            String?
   role             Role
   cpf              String?
   matricula        String?
   ultimoAcesso     DateTime?
+  ativo            Boolean   @default(false)
+  tokenConvite     String?   @unique
+  tokenExpiracao   DateTime?
+  createdAt        DateTime  @default(now())
 
   escolaId         Int
   escola           Escola    @relation(fields: [escolaId], references: [id])
