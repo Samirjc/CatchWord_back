@@ -390,3 +390,87 @@ export async function removerAluno(req, res) {
     res.status(500).json({ error: 'Erro ao remover aluno' });
   }
 }
+
+// Retorna todas as turmas de um professor
+export async function getByProfessorId(req, res) {
+  const { professorId } = req.params;
+
+  try {
+    const professor = await prisma.usuario.findUnique({
+      where: { id: Number.parseInt(professorId) }
+    });
+
+    if (!professor) {
+      return res.status(404).json({ error: 'Professor não encontrado' });
+    }
+
+    const turmas = await prisma.turma.findMany({
+      where: { professorId: Number.parseInt(professorId) },
+      include: {
+        escola: {
+          select: { id: true, nome: true }
+        },
+        professor: {
+          select: { id: true, nome: true, email: true }
+        },
+        alunos: {
+          include: {
+            aluno: {
+              select: { id: true, nome: true, email: true, matricula: true }
+            }
+          }
+        }
+      }
+    });
+
+    res.json(turmas);
+  } catch (error) {
+    console.error('Erro ao buscar turmas do professor:', error);
+    res.status(500).json({ error: 'Erro ao buscar turmas do professor' });
+  }
+}
+
+// Retorna todas as turmas de um aluno
+export async function getByAlunoId(req, res) {
+  const { alunoId } = req.params;
+
+  try {
+    const aluno = await prisma.usuario.findUnique({
+      where: { id: Number.parseInt(alunoId) }
+    });
+
+    if (!aluno) {
+      return res.status(404).json({ error: 'Aluno não encontrado' });
+    }
+
+    const turmas = await prisma.turma.findMany({
+      where: {
+        alunos: {
+          some: {
+            alunoId: Number.parseInt(alunoId)
+          }
+        }
+      },
+      include: {
+        escola: {
+          select: { id: true, nome: true }
+        },
+        professor: {
+          select: { id: true, nome: true, email: true }
+        },
+        alunos: {
+          include: {
+            aluno: {
+              select: { id: true, nome: true, email: true, matricula: true }
+            }
+          }
+        }
+      }
+    });
+
+    res.json(turmas);
+  } catch (error) {
+    console.error('Erro ao buscar turmas do aluno:', error);
+    res.status(500).json({ error: 'Erro ao buscar turmas do aluno' });
+  }
+}

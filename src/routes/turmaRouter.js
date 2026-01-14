@@ -3,6 +3,8 @@ import {
   getAll, 
   getById,
   getByEscolaId,
+  getByProfessorId,
+  getByAlunoId,
   create, 
   update, 
   remove,
@@ -16,6 +18,8 @@ const router = Router();
 
 router.get('/', getAll);
 router.get('/escola/:escolaId', getByEscolaId);
+router.get('/professor/:professorId', getByProfessorId);
+router.get('/aluno/:alunoId', getByAlunoId);
 router.get('/:id', getById);
 router.post('/', create);
 router.put('/:id', update);
