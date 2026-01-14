@@ -34,6 +34,8 @@ export async function getById(req, res) {
 export async function create(req, res) {
   const { escola, endereco, coordenador } = req.body;
 
+  console.log('Dados recebidos:', { escola, endereco, coordenador });
+
   if (
     !escola?.nome ||
     !escola?.cnpj ||
@@ -53,12 +55,13 @@ export async function create(req, res) {
 
   try {
     const result = await prisma.$transaction(async (tx) => {
-      
+      console.log('Criando endereço:', endereco);
       const novoEndereco = await tx.endereco.create({
         data: endereco,
       });
+      console.log('Endereço criado:', novoEndereco);
 
-      
+      console.log('Criando escola:', { nome: escola.nome, cnpj: escola.cnpj, enderecoId: novoEndereco.id });
       const novaEscola = await tx.escola.create({
         data: {
           nome: escola.nome,
@@ -66,10 +69,13 @@ export async function create(req, res) {
           enderecoId: novoEndereco.id,
         },
       });
+      console.log('Escola criada:', novaEscola);
 
-      
+      console.log('Hash da senha...');
       const senhaHash = await bcrypt.hash(coordenador.senha, 10);
+      console.log('Senha hashada com sucesso');
       
+      console.log('Criando coordenador...');
       const novoCoordenador = await tx.usuario.create({
         data: {
           nome: coordenador.nome,
@@ -80,6 +86,7 @@ export async function create(req, res) {
           escolaId: novaEscola.id,
         },
       });
+      console.log('Coordenador criado:', { id: novoCoordenador.id, nome: novoCoordenador.nome, email: novoCoordenador.email });
 
       return {
         escola: novaEscola,
@@ -90,6 +97,9 @@ export async function create(req, res) {
 
     return res.status(201).json(result);
   } catch (error) {
+    console.error('Erro detalhado ao criar escola:', error);
+    console.error('Stack trace:', error.stack);
+    
     if (error.code === 'P2002') {
       const campo = error.meta?.target?.[0];
 

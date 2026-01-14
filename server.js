@@ -10,9 +10,22 @@ import cors from 'cors';
 const app = express();
 const PORT = 3001;
 
+// CORS deve vir antes de tudo
+app.use(cors({
+  origin: ['http://localhost:3002', 'http://localhost:3000'],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true
+}));
+
 app.use(express.json());
 
-app.use(cors());
+// Middleware para logar requisições
+app.use((req, res, next) => {
+  console.log(`${new Date().toISOString()} - ${req.method} ${req.url}`);
+  console.log('Body:', req.body);
+  next();
+});
 
 
 app.use('/auth', authRouter);
