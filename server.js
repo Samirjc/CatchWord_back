@@ -4,6 +4,7 @@ import authRouter from './src/routes/authRouter.js';
 import turmaRouter from './src/routes/turmaRouter.js';
 import usuarioRouter from './src/routes/usuarioRouter.js';
 import jogoRouter from './src/routes/jogoRouter.js';
+import partidaRouter from './src/routes/partidaRouter.js';
 import { autenticar } from './src/middlewares/authMiddleware.js';
 import cors from 'cors';
 
@@ -33,6 +34,7 @@ app.use('/usuario', usuarioRouter);
 app.use('/escola', escolaRouter);
 app.use('/turma', autenticar, turmaRouter);
 app.use('/jogo', jogoRouter);
+app.use('/partida', partidaRouter);
 
 app.listen(PORT, () => {
   console.log(`Servidor rodando na porta ${PORT}`);
