@@ -19,6 +19,13 @@ usuarioRouter.get('/verificar-token/:token', verificarToken);
 
 usuarioRouter.post('/completar-cadastro', completarCadastro);
 
+// Rota de alterar senha (deve vir ANTES das rotas com :id)
+usuarioRouter.put(
+  '/alterar-senha',
+  autenticar,
+  alterarSenha
+);
+
 // Rotas protegidas (necessita autenticação)
 usuarioRouter.get(
   '/',
@@ -60,12 +67,6 @@ usuarioRouter.post(
   autenticar,
   autorizarRoles('COORDENADOR'),
   reenviarConvite
-);
-
-usuarioRouter.put(
-  '/alterar-senha',
-  autenticar,
-  alterarSenha
 );
 
 export default usuarioRouter;
