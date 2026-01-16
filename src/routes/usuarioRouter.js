@@ -7,7 +7,8 @@ import {
   deletarUsuario,
   reenviarConvite,
   completarCadastro,
-  verificarToken
+  verificarToken,
+  alterarSenha
 } from '../controllers/usuarioController.js';
 import { autenticar, autorizarRoles } from '../middlewares/authMiddleware.js';
 
@@ -59,6 +60,12 @@ usuarioRouter.post(
   autenticar,
   autorizarRoles('COORDENADOR'),
   reenviarConvite
+);
+
+usuarioRouter.put(
+  '/alterar-senha',
+  autenticar,
+  alterarSenha
 );
 
 export default usuarioRouter;

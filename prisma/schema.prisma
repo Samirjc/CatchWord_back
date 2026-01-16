@@ -7,148 +7,131 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Role {
-  COORDENADOR
-  PROFESSOR
-  ALUNO
-}
-
 model Escola {
-  id          Int       @id @default(autoincrement())
-  nome        String
-  cnpj        String    @unique
-  createdAt   DateTime  @default(now())
-
-  enderecoId  Int?      @unique
-  endereco    Endereco? @relation(fields: [enderecoId], references: [id])
-
-  usuarios    Usuario[]
-  turmas      Turma[]
+  id         Int       @id @default(autoincrement())
+  nome       String
+  cnpj       String    @unique
+  createdAt  DateTime  @default(now())
+  enderecoId Int?      @unique
+  endereco   Endereco? @relation(fields: [enderecoId], references: [id])
+  turmas     Turma[]
+  usuarios   Usuario[]
 }
 
 model Endereco {
-  id           Int     @id @default(autoincrement())
-  cep          String
-  cidade       String
-  bairro       String
-  logradouro   String
-  numero       String
-  complemento  String?
-
-  escola       Escola?
+  id          Int     @id @default(autoincrement())
+  cep         String
+  cidade      String
+  bairro      String
+  logradouro  String
+  numero      String
+  complemento String?
+  escola      Escola?
 }
 
 model Usuario {
-  id               Int       @id @default(autoincrement())
-  nome             String
-  email            String    @unique
-  senha            String?
-  role             Role
-  cpf              String?
-  matricula        String?
-  ultimoAcesso     DateTime?
-  ativo            Boolean   @default(false)
-  tokenConvite     String?   @unique
-  tokenExpiracao   DateTime?
-  createdAt        DateTime  @default(now())
-
-  escolaId         Int
-  escola           Escola    @relation(fields: [escolaId], references: [id])
-
-  turmasAluno      TurmaAluno[]
-  turmasProfessor  Turma[]
-  jogos            Jogo[]
-  Estatisticas     Estatistica[]
+  id              Int           @id @default(autoincrement())
+  nome            String
+  email           String        @unique
+  senha           String?
+  role            Role
+  cpf             String?
+  matricula       String?
+  ultimoAcesso    DateTime?
+  escolaId        Int
+  ativo           Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  tokenConvite    String?       @unique
+  tokenExpiracao  DateTime?
+  Estatisticas    Estatistica[]
+  jogos           Jogo[]
+  turmasProfessor Turma[]
+  turmasAluno     TurmaAluno[]
+  escola          Escola        @relation(fields: [escolaId], references: [id])
 }
 
 model Turma {
-  id           Int      @id @default(autoincrement())
-  codigo       String   @unique
-  disciplina   String
-  createdAt    DateTime @default(now())
-
-  escolaId     Int
-  escola       Escola   @relation(fields: [escolaId], references: [id])
-
-  professorId  Int?
-  professor    Usuario? @relation(fields: [professorId], references: [id])
-
-  alunos       TurmaAluno[]
-  partidas     Partida[]
+  id          Int          @id @default(autoincrement())
+  codigo      String       @unique
+  disciplina  String
+  createdAt   DateTime     @default(now())
+  escolaId    Int
+  professorId Int?
+  partidas    Partida[]
+  escola      Escola       @relation(fields: [escolaId], references: [id])
+  professor   Usuario?     @relation(fields: [professorId], references: [id])
+  alunos      TurmaAluno[]
 }
 
 model TurmaAluno {
-  id       Int @id @default(autoincrement())
-
-  alunoId  Int
-  turmaId  Int
-
-  aluno    Usuario @relation(fields: [alunoId], references: [id])
-  turma    Turma   @relation(fields: [turmaId], references: [id])
+  id      Int     @id @default(autoincrement())
+  alunoId Int
+  turmaId Int
+  aluno   Usuario @relation(fields: [alunoId], references: [id])
+  turma   Turma   @relation(fields: [turmaId], references: [id])
 
   @@unique([alunoId, turmaId])
 }
 
 model Jogo {
-  id           Int      @id @default(autoincrement())
-  titulo       String
-  descricao    String?
-  tema         String
-  dificuldade  String   @default("FACIL") // FACIL, MEDIO, DIFICIL
-  largura      Int      @default(15) // largura do tabuleiro
-  altura       Int      @default(15) // altura do tabuleiro
-  tabuleiro    Json     // matriz final do jogo com todas as letras
-  ativo        Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-
-  professorId  Int
-  professor    Usuario @relation(fields: [professorId], references: [id])
-
-  palavras     PalavraJogo[]
-  partidas     Partida[]
+  id          Int           @id @default(autoincrement())
+  tema        String
+  tabuleiro   Json
+  createdAt   DateTime      @default(now())
+  professorId Int
+  ativo       Boolean       @default(true)
+  descricao   String?
+  dificuldade String        @default("FACIL")
+  titulo      String
+  updatedAt   DateTime      @updatedAt
+  altura      Int           @default(15)
+  largura     Int           @default(15)
+  professor   Usuario       @relation(fields: [professorId], references: [id])
+  palavras    PalavraJogo[]
+  partidas    Partida[]
 }
 
 model PalavraJogo {
-  id              Int    @id @default(autoincrement())
-  palavra         String
-  linhaInicio     Int
-  colunaInicio    Int
-  linhaFim        Int
-  colunaFim       Int
-
-  jogoId          Int
-  jogo            Jogo @relation(fields: [jogoId], references: [id], onDelete: Cascade)
+  id           Int    @id @default(autoincrement())
+  palavra      String
+  linhaInicio  Int
+  colunaInicio Int
+  linhaFim     Int
+  colunaFim    Int
+  jogoId       Int
+  jogo         Jogo   @relation(fields: [jogoId], references: [id], onDelete: Cascade)
 }
 
 model Partida {
-  id            Int      @id @default(autoincrement())
-  nome          String
-  inicio        DateTime?
-  fim           DateTime?
-  status        String   @default("CRIADA") // CRIADA, INICIADA, FINALIZADA
-  createdAt     DateTime @default(now())
-  jogoId        Int
-  turmaId       Int
-
-  jogo          Jogo   @relation(fields: [jogoId], references: [id])
-  turma         Turma  @relation(fields: [turmaId], references: [id])
-
-  estatisticas  Estatistica[]
+  id           Int           @id @default(autoincrement())
+  nome         String
+  inicio       DateTime?
+  fim          DateTime?
+  status       String        @default("CRIADA")
+  createdAt    DateTime      @default(now())
+  jogoId       Int
+  turmaId      Int
+  estatisticas Estatistica[]
+  jogo         Jogo          @relation(fields: [jogoId], references: [id])
+  turma        Turma         @relation(fields: [turmaId], references: [id])
 }
 
 model Estatistica {
-  id               Int      @id @default(autoincrement())
-  pontuacao        Int
-  palavrasAchadas  Int
-  inicio           DateTime
-  fim              DateTime
-
-  alunoId          Int
-  partidaId        Int
-
-  aluno            Usuario @relation(fields: [alunoId], references: [id])
-  partida          Partida @relation(fields: [partidaId], references: [id])
+  id              Int      @id @default(autoincrement())
+  pontuacao       Int
+  palavrasAchadas Int
+  inicio          DateTime
+  fim             DateTime
+  alunoId         Int
+  partidaId       Int
+  aluno           Usuario  @relation(fields: [alunoId], references: [id])
+  partida         Partida  @relation(fields: [partidaId], references: [id])
 
   @@unique([alunoId, partidaId])
+}
+
+enum Role {
+  COORDENADOR
+  PROFESSOR
+  ALUNO
 }

@@ -495,3 +495,57 @@ export const verificarToken = async (req, res) => {
     });
   }
 };
+
+export const alterarSenha = async (req, res) => {
+  try {
+    const { senhaAtual, novaSenha } = req.body;
+    const usuarioId = req.usuario.id;
+
+    // Validação dos campos
+    if (!senhaAtual || !novaSenha) {
+      return res.status(400).json({ 
+        error: 'Senha atual e nova senha são obrigatórias' 
+      });
+    }
+
+    // Busca o usuário
+    const usuario = await prisma.usuario.findUnique({
+      where: { id: usuarioId }
+    });
+
+    if (!usuario) {
+      return res.status(404).json({ 
+        error: 'Usuário não encontrado' 
+      });
+    }
+
+    // Verifica se a senha atual está correta
+    const senhaValida = await bcrypt.compare(senhaAtual, usuario.senha);
+
+    if (!senhaValida) {
+      return res.status(401).json({ 
+        error: 'Senha atual incorreta' 
+      });
+    }
+
+    // Hash da nova senha
+    const saltRounds = 10;
+    const novaSenhaHash = await bcrypt.hash(novaSenha, saltRounds);
+
+    // Atualiza a senha no banco
+    await prisma.usuario.update({
+      where: { id: usuarioId },
+      data: { senha: novaSenhaHash }
+    });
+
+    return res.status(200).json({
+      message: 'Senha alterada com sucesso'
+    });
+
+  } catch (error) {
+    console.error('Erro ao alterar senha:', error);
+    return res.status(500).json({ 
+      error: 'Erro interno do servidor' 
+    });
+  }
+};
