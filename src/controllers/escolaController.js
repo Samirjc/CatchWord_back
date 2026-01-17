@@ -46,6 +46,7 @@ export async function create(req, res) {
     !endereco?.numero ||
     !coordenador?.nome ||
     !coordenador?.email ||
+    !coordenador?.cpf ||
     !coordenador?.senha
   ) {
     return res.status(400).json({
@@ -76,17 +77,19 @@ export async function create(req, res) {
       console.log('Senha hashada com sucesso');
       
       console.log('Criando coordenador...');
+      console.log('CPF recebido:', coordenador.cpf);
       const novoCoordenador = await tx.usuario.create({
         data: {
           nome: coordenador.nome,
           email: coordenador.email,
+          cpf: coordenador.cpf,
           senha: senhaHash,
           role: "COORDENADOR",
           ativo: true,
           escolaId: novaEscola.id,
         },
       });
-      console.log('Coordenador criado:', { id: novoCoordenador.id, nome: novoCoordenador.nome, email: novoCoordenador.email });
+      console.log('Coordenador criado:', { id: novoCoordenador.id, nome: novoCoordenador.nome, email: novoCoordenador.email, cpf: novoCoordenador.cpf });
 
       return {
         escola: novaEscola,
