@@ -1,9 +1,16 @@
 import prisma from '../db.js';
 
-// Retorna todas as turmas
+// Retorna todas as turmas (filtradas pela escola do usuário logado)
 export async function getAll(req, res) {
   try {
+    // Obtém o escolaId do usuário autenticado
+    const escolaId = req.usuario?.escolaId;
+
+    // Monta o filtro - se houver escolaId, filtra pela escola
+    const whereClause = escolaId ? { escolaId: escolaId } : {};
+
     const turmas = await prisma.turma.findMany({
+      where: whereClause,
       include: {
         escola: {
           select: { id: true, nome: true }
@@ -17,6 +24,9 @@ export async function getAll(req, res) {
               select: { id: true, nome: true, email: true, matricula: true }
             }
           }
+        },
+        _count: {
+          select: { alunos: true }
         }
       }
     });
