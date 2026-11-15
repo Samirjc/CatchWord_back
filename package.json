@@ -43,6 +43,7 @@
   "devDependencies": {
     "jest": "^29.7.0",
     "nodemon": "^3.1.11",
-    "prisma": "^6.19.3"
+    "prisma": "^6.19.3",
+    "supertest": "^7.3.2"
   }
 }
