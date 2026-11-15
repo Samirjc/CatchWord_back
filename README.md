@@ -109,6 +109,60 @@ node server.js
 
 ---
 
+## 🧪 Testes
+
+O backend utiliza **Jest** para testes unitários. Services são testados
+isoladamente, com mocks dos repositories, bcrypt, JWT, SMTP e demais
+dependências externas, enquanto controllers são testados com mocks dos
+services. Assim, os testes não precisam de PostgreSQL, servidor SMTP ou
+frontend em execução.
+
+### Executar os testes
+
+```bash
+# Executar todas as suítes
+npm test
+
+# Executar os testes continuamente durante o desenvolvimento
+npm run test:watch
+
+# Executar testes e gerar cobertura
+npm run test:coverage
+```
+
+O relatório de cobertura é exibido no terminal e também gerado em:
+
+```text
+coverage/lcov-report/index.html
+```
+
+Abra esse arquivo no navegador para visualizar a cobertura por arquivo e linha.
+Atualmente, as suítes cobrem todos os services e controllers do backend,
+incluindo:
+
+- autenticação;
+- escolas;
+- usuários;
+- turmas;
+- jogos;
+- partidas;
+- emails;
+- erros de serviço.
+- adaptação das requisições e respostas HTTP dos controllers;
+- respostas `201`, erros de serviço e erros inesperados dos controllers.
+
+As suítes ficam em `tests/services` e `tests/controllers`. Cada controller
+possui seu próprio arquivo de teste, enquanto os casos comuns de sucesso e
+erro são compartilhados por um helper. Todas seguem o padrão **AAA**:
+
+1. **Arrange**: prepara entrada e mocks;
+2. **Act**: executa o service;
+3. **Assert**: verifica retorno, erro, status HTTP e chamadas às dependências.
+
+Os testes são unitários e não substituem testes de integração das rotas HTTP.
+
+---
+
 ## 📧 Configuração de Email
 
 ### **Gmail (Recomendado)**
@@ -308,12 +362,16 @@ catch-word-back/
 │   ├── schema.prisma          # Schema do banco
 │   └── migrations/            # Histórico de migrations
 ├── src/
-│   ├── controllers/           # Lógica de negócio
+│   ├── controllers/           # Adaptadores HTTP
 │   ├── middlewares/           # Autenticação e validações
 │   ├── routes/                # Definição das rotas
-│   ├── services/              # Serviços externos (email)
+│   ├── services/              # Regras de negócio
+│   ├── repositories/          # Persistência e queries Prisma
 │   └── db.js                  # Conexão com banco
+├── tests/
+│   └── services/              # Testes unitários dos services
 ├── server.js                  # Servidor principal
+├── jest.config.js             # Configuração do Jest
 ├── package.json
 └── README.md
 ```
