@@ -20,7 +20,7 @@ export async function criarPartida(input) {
       });
     }
 
-    const turma = await turmaRepository.buscarTurmaPorId(turmaId);
+    const turma = await turmaRepository.buscarPorId(turmaId);
 
     if (!turma) {
       throw new ServiceError(404, { error: "Turma não encontrada" });

@@ -1,7 +1,7 @@
 import { jest } from "@jest/globals";
 
 const jogoRepository = { buscarJogoPorId: jest.fn() };
-const turmaRepository = { buscarTurmaPorId: jest.fn() };
+const turmaRepository = { buscarPorId: jest.fn() };
 const partidaRepository = {
   criarPartida: jest.fn(),
   buscarPartidaPorId: jest.fn(),
@@ -39,7 +39,7 @@ describe("partidaService", () => {
 
   test("cria partida quando jogo e turma pertencem ao professor", async () => {
     jogoRepository.buscarJogoPorId.mockResolvedValue({ id: 8, professorId: 3 });
-    turmaRepository.buscarTurmaPorId.mockResolvedValue({
+    turmaRepository.buscarPorId.mockResolvedValue({
       id: 9,
       professorId: 3,
     });
@@ -73,7 +73,7 @@ describe("partidaService", () => {
       statusCode: 403,
       body: { error: "Você não tem permissão para usar este jogo" },
     });
-    expect(turmaRepository.buscarTurmaPorId).not.toHaveBeenCalled();
+    expect(turmaRepository.buscarPorId).not.toHaveBeenCalled();
   });
 
   test("bloqueia acesso a partida ainda não iniciada", async () => {
@@ -127,7 +127,7 @@ describe("partidaService", () => {
 
   test("retorna erro quando a turma não existe", async () => {
     jogoRepository.buscarJogoPorId.mockResolvedValue({ professorId: 3 });
-    turmaRepository.buscarTurmaPorId.mockResolvedValue(null);
+    turmaRepository.buscarPorId.mockResolvedValue(null);
 
     await expect(
       criarPartida({
@@ -197,7 +197,7 @@ describe("partidaService", () => {
 
   test("converte datas informadas ao criar e atualizar partida", async () => {
     jogoRepository.buscarJogoPorId.mockResolvedValue({ professorId: 3 });
-    turmaRepository.buscarTurmaPorId.mockResolvedValue({ professorId: 3 });
+    turmaRepository.buscarPorId.mockResolvedValue({ professorId: 3 });
     partidaRepository.criarPartida.mockResolvedValue({ id: 11 });
     partidaRepository.atualizarPartida.mockResolvedValue({ id: 11 });
     const { atualizarPartida } = await import(
@@ -234,7 +234,7 @@ describe("partidaService", () => {
 
   test("usa valores nulos ou indefinidos quando as datas não são informadas", async () => {
     jogoRepository.buscarJogoPorId.mockResolvedValue({ professorId: 3 });
-    turmaRepository.buscarTurmaPorId.mockResolvedValue({ professorId: 3 });
+    turmaRepository.buscarPorId.mockResolvedValue({ professorId: 3 });
     partidaRepository.criarPartida.mockResolvedValue({ id: 12 });
     partidaRepository.atualizarPartida.mockResolvedValue({ id: 12 });
     const { atualizarPartida } = await import(
@@ -335,7 +335,7 @@ describe("partidaService", () => {
 
   test("retorna erro quando o professor não possui a turma", async () => {
     jogoRepository.buscarJogoPorId.mockResolvedValue({ professorId: 3 });
-    turmaRepository.buscarTurmaPorId.mockResolvedValue({ professorId: 99 });
+    turmaRepository.buscarPorId.mockResolvedValue({ professorId: 99 });
 
     await expect(
       criarPartida({
@@ -350,7 +350,7 @@ describe("partidaService", () => {
 
   test("converte falha ao criar partida em erro 500", async () => {
     jogoRepository.buscarJogoPorId.mockResolvedValue({ professorId: 3 });
-    turmaRepository.buscarTurmaPorId.mockResolvedValue({ professorId: 3 });
+    turmaRepository.buscarPorId.mockResolvedValue({ professorId: 3 });
     partidaRepository.criarPartida.mockRejectedValue(new Error("database error"));
 
     await expect(
